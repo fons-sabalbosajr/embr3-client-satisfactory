@@ -41,11 +41,15 @@ import { PAGE_META } from "../../components/AdminMenu/menuItems";
 import { buildAdminTheme, normalizePrefs } from "./adminTheme";
 import { formatEndsAt } from "../../utils/maintenance";
 import "./adminpage.css";
+import { HeaderLanterns, HolidayGarland, HolidayLogo, HolidaySiderLayer } from "../../components/holiday/HolidayDecor";
+import { useHolidayOn } from "../../components/holiday/useHolidayOn";
 
 const { Header, Sider, Content, Footer } = Layout;
 const { defaultAlgorithm, darkAlgorithm } = theme;
 
 function AdminPage({ maintenance = {} }) {
+  // Christmas decorations, Dec 1 – Jan 6, unless a developer turned them off.
+  const holidayOn = useHolidayOn();
   const timerRef = React.useRef();
   // Auto-logout after 5 minutes of inactivity (not for Developer accounts)
 
@@ -404,12 +408,17 @@ function AdminPage({ maintenance = {} }) {
             bottom: 0,
             zIndex: isMobile ? 1200 : 10,
             boxShadow: isMobile && !collapsed ? "0 0 32px rgba(0,0,0,0.35)" : undefined,
+            // Keeps the holiday snow layer behind the logo and menu.
+            isolation: "isolate",
           }}
         >
+          {holidayOn && <HolidaySiderLayer />}
           <div className="admin-sider-inner">
             <div className={`admin-brand${railOnly ? " admin-brand--rail" : ""}`}>
               <span className="admin-brand-logos">
-                <img src={EMBLogo} alt="Environmental Management Bureau Region III" />
+                <HolidayLogo on={holidayOn}>
+                  <img src={EMBLogo} alt="Environmental Management Bureau Region III" />
+                </HolidayLogo>
                 {!railOnly && <img src={BPLogo} alt="Bagong Pilipinas" />}
               </span>
               {!railOnly && (
@@ -420,6 +429,7 @@ function AdminPage({ maintenance = {} }) {
               )}
             </div>
             <div className="admin-sider-ribbon" aria-hidden="true" />
+            {holidayOn && <HolidayGarland />}
 
             <nav className="admin-sider-menu" aria-label="Admin navigation">
               <AdminMenu
@@ -474,6 +484,7 @@ function AdminPage({ maintenance = {} }) {
               </div>
             </div>
 
+            {holidayOn && <HeaderLanterns height={64} />}
             <div className="admin-header-right">
               <Tooltip title={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}>
                 <button
