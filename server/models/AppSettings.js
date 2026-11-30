@@ -83,7 +83,12 @@ const maintenanceSchema = new mongoose.Schema(
 );
 
 const systemSchema = new mongoose.Schema(
-  { maintenance: { type: maintenanceSchema, default: () => ({}) } },
+  {
+    maintenance: { type: maintenanceSchema, default: () => ({}) },
+    // Christmas decorations (sidebar snow, header parols, sign-in page). They
+    // only show Dec 1 – Jan 6 (Asia/Manila); this turns them off for everyone.
+    holidayDecorEnabled: { type: Boolean, default: true },
+  },
   { _id: false }
 );
 

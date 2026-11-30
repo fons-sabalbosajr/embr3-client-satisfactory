@@ -5,6 +5,13 @@ Each release is a git tag (`v1.0.0`). The web app's version comes from
 `front-end/package.json` and appears at the bottom of the admin sidebar. Bump
 it together with `server/package.json`.
 
+## Unreleased
+
+### Added
+- Christmas decorations, shown automatically from Dec 1 to Jan 6 (Asia/Manila), in the same design as EMBR3 ESWMP: snow in the admin sidebar, a Santa hat on the EMB logo, a garland under the ARTA ribbon, and parols (star, capiz and Pampanga-style) in the header. The staff sign-in, reset-password and verify-email pages (AuthLayout) get snow (soft blue in light mode, white in dark), parols hanging below the agency header, a Santa hat on the card icon and a garland on the card.
+- Developer Settings → Maintenance → **Christmas decorations** switch (`AppSettings.system.holidayDecorEnabled`, default on; `PUT /api/system/holiday-decor`, developers only, written to the audit log). `GET /api/system/status` now also returns `holidayDecor`.
+- Dependency `react-snowfall` pinned at exactly `2.4.0`, lazy-loaded so it is only downloaded in season.
+
 ## v1.0.0 — 2026-11-17
 
 First versioned release.

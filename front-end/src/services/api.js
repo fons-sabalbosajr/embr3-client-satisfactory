@@ -142,6 +142,7 @@ export const sendTestEmail = (to) => API.post(`/admin/email/test`, { to });
 export const getSystemStatus = () => API.get("/system/status");
 export const getMaintenance = () => API.get("/system/maintenance");
 export const updateMaintenance = (payload) => API.put("/system/maintenance", payload);
+export const setHolidayDecor = (enabled) => API.put("/system/holiday-decor", { enabled });
 export const getSystemInfo = () => API.get("/system/info");
 export const refreshResponseCache = () => API.post("/system/refresh-cache");
 export const connectDb = () => API.post(`/admin/db/connect`);

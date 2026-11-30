@@ -1,0 +1,242 @@
+/* Christmas decorations for the admin and SLF Portal sider and header.
+   Every piece is decorative only: no pointer events, hidden from screen readers. */
+
+/* Sider containers get `isolation: isolate` (set inline where the layer is used)
+   so this layer's negative z-index sits above the sider background but below
+   the logo and menu. */
+.holiday-sider-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.holiday-snow {
+  position: absolute;
+  inset: 0;
+}
+
+.holiday-drift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+}
+
+.holiday-drift svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.holiday-logo {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+
+.holiday-hat {
+  position: absolute;
+  width: 78%;
+  left: 38%;
+  top: -42%;
+  transform: rotate(18deg);
+  pointer-events: none;
+}
+
+.holiday-garland {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin-top: -7px;
+  margin-bottom: -7px;
+  pointer-events: none;
+  position: relative;
+}
+
+/* Header lanterns: take only the header's leftover width (basis 0, min-width 0)
+   so they can never push the buttons onto a second row. */
+.holiday-lanterns {
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.holiday-lantern {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  transform-origin: 50% 0;
+  animation: holiday-sway 3.8s ease-in-out infinite;
+}
+
+.holiday-lantern-cord {
+  width: 1.5px;
+  flex: none;
+  background: #9c7c45;
+}
+
+[data-theme="dark"] .holiday-lantern-cord {
+  background: #a88b55;
+}
+
+.holiday-lantern svg {
+  display: block;
+  overflow: visible;
+}
+
+.holiday-lantern-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  width: 44px;
+  height: 44px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.38), rgba(255, 209, 102, 0) 70%);
+  z-index: -1;
+}
+
+.holiday-chase {
+  animation: holiday-chase 2.4s linear infinite;
+}
+
+@keyframes holiday-sway {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+
+@keyframes holiday-chase {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-lantern,
+  .holiday-chase {
+    animation: none;
+  }
+}
+
+/* ── Sign-in pages (AuthLayout) ────────────────────────── */
+/* Behind the agency header, card and footer (see the OCSM block at the end). */
+.auth-holiday {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.auth-holiday-snow {
+  position: fixed;
+  inset: 0;
+}
+
+.auth-holiday-parols {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.auth-holiday-parols-left {
+  left: clamp(12px, 4vw, 72px);
+}
+
+.auth-holiday-parols-right {
+  right: clamp(12px, 4vw, 72px);
+}
+
+.auth-holiday-cord {
+  height: var(--cord);
+  background: rgba(214, 186, 130, 0.75);
+}
+
+.auth-holiday-parol .holiday-lantern-glow {
+  width: 70px;
+  height: 70px;
+}
+
+@media (max-width: 1100px) {
+  .auth-holiday-parols-left .auth-holiday-parol:nth-child(3),
+  .auth-holiday-parols-right .auth-holiday-parol:nth-child(1) {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .auth-holiday-parols-left .auth-holiday-parol:nth-child(2),
+  .auth-holiday-parols-right .auth-holiday-parol:nth-child(2) {
+    display: none;
+  }
+}
+
+/* Phones: one small parol per corner, short cord. */
+@media (max-width: 576px) {
+  .auth-holiday-parol {
+    --cord: 10px !important;
+    scale: 0.72;
+  }
+  .auth-holiday-parols-left {
+    left: 2px;
+  }
+  .auth-holiday-parols-right {
+    right: 2px;
+  }
+}
+
+.holiday-card {
+  position: relative;
+}
+
+.holiday-card-garland {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: -7px;
+  width: calc(100% - 40px);
+  height: 14px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── OCSM sign-in page (AuthLayout) ────────────────────── */
+/* .auth-page's children are not positioned, so the decorations go one layer
+   below them inside an isolated stacking context: above the page's animated
+   background, below the agency header, card and footer. */
+.auth-page.holiday-on {
+  isolation: isolate;
+}
+
+.auth-page .auth-holiday {
+  z-index: -1;
+}
+
+/* Hang below the agency header rather than from the very top. */
+.auth-page .auth-holiday-parols {
+  top: var(--holiday-parol-top, 64px);
+}
+
+/* The card clips its overflow (rounded header strip), so keep the garland
+   just inside the top edge. */
+.auth-card.holiday-card .holiday-card-garland {
+  top: 0;
+}
+
+/* OCSM sider: hang the garland just below the ARTA ribbon instead of over it. */
+.admin-sider-inner .holiday-garland {
+  margin-top: 6px;
+  margin-bottom: -4px;
+}

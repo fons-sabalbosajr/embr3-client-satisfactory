@@ -2,7 +2,7 @@
 // system (stored on the server). While on, the server answers 503 to every
 // account except Developers, and the public pages show the maintenance page.
 import React, { useEffect, useMemo, useState } from "react";
-import { Alert, Button, DatePicker, Input, Modal, Skeleton, Tag, message } from "antd";
+import { Alert, Button, DatePicker, Input, Modal, Skeleton, Switch, Tag, message } from "antd";
 import {
   ToolOutlined,
   CheckCircleFilled,
@@ -15,8 +15,56 @@ import dayjs from "dayjs";
 import * as api from "../../../services/api";
 import { isDeveloperUser } from "../../../utils/session";
 import { formatEndsAt } from "../../../utils/maintenance";
+import { refreshHolidayDecorSetting } from "../../holiday/useHolidayDecorSetting";
 
 const DEFAULT_MESSAGE = "EMBR3 OCSM is being updated and is temporarily unavailable.";
+
+// Christmas decorations: a system-wide switch like maintenance, so it lives here
+// (developers only, as the server requires). Saved at once.
+function HolidayDecorCard() {
+  const [enabled, setEnabled] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [messageApi, contextHolder] = message.useMessage();
+
+  useEffect(() => {
+    api
+      .getSystemStatus()
+      .then(({ data }) => setEnabled(data?.holidayDecor !== false))
+      .catch(() => setEnabled(true));
+  }, []);
+
+  const save = async (next) => {
+    setSaving(true);
+    try {
+      await api.setHolidayDecor(next);
+      setEnabled(next);
+      refreshHolidayDecorSetting(next);
+      messageApi.success(next ? "Christmas decorations are on." : "Christmas decorations are off.");
+    } catch (err) {
+      messageApi.error(err?.response?.data?.message || "Could not save the setting.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="dev-card" style={{ marginTop: 16 }}>
+      {contextHolder}
+      <h4>Christmas decorations</h4>
+      <p className="dev-card__desc">
+        Snow in the sidebar, parols in the header and a decorated sign-in page, for everyone. They show only from Dec 1 to Jan 6.
+      </p>
+      <Switch
+        checked={enabled !== false}
+        loading={enabled === null || saving}
+        onChange={save}
+        checkedChildren="On"
+        unCheckedChildren="Off"
+        aria-label="Christmas decorations"
+      />
+    </section>
+  );
+}
 
 export default function Maintenance() {
   const [state, setState] = useState(null);
@@ -218,6 +266,7 @@ export default function Maintenance() {
           </div>
         </>
       )}
+      <HolidayDecorCard />
     </div>
   );
 }

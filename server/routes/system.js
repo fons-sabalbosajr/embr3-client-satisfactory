@@ -26,13 +26,59 @@ const SERVER_VERSION = (() => {
   }
 })();
 
+// Christmas decorations switch, cached for a minute: /status is public and
+// read on every page load. A save refreshes it at once.
+let holidayCache = { value: true, at: 0 };
+async function getHolidayDecor() {
+  if (Date.now() - holidayCache.at < 60000) return holidayCache.value;
+  try {
+    const doc = await loadSettings();
+    holidayCache = { value: doc?.system?.holidayDecorEnabled !== false, at: Date.now() };
+  } catch {
+    // Keep the last known value; decorations are never worth an error.
+  }
+  return holidayCache.value;
+}
+
 export default (io) => {
   const router = express.Router();
 
   router.get("/status", async (_req, res) => {
     const m = await getMaintenance();
     res.set("Cache-Control", "no-store");
-    res.json({ maintenance: publicMaintenance(m) });
+    // holidayDecor: whether the Christmas decorations are on (shown Dec 1 – Jan 6).
+    res.json({ maintenance: publicMaintenance(m), holidayDecor: await getHolidayDecor() });
+  });
+
+  // Developer Settings → Maintenance: turn the Christmas decorations on or off for everyone.
+  router.put("/holiday-decor", authMiddleware, requireDeveloper, async (req, res) => {
+    try {
+      const { enabled } = req.body || {};
+      if (typeof enabled !== "boolean") {
+        return res.status(400).json({ message: "enabled must be true or false" });
+      }
+      const user = await User.findById(req.user.id, "fullname username").lean();
+      const who = user?.fullname || user?.username || req.user.username || "";
+      const doc = await loadSettings();
+      if (!doc.system) doc.system = {};
+      doc.system.holidayDecorEnabled = enabled;
+      doc.markModified("system");
+      await doc.save();
+      holidayCache = { value: enabled, at: Date.now() };
+      writeLog({
+        level: "audit",
+        type: "system",
+        message: `Christmas decorations ${enabled ? "ON" : "OFF"}`,
+        userId: req.user?.id,
+        userName: who,
+        ip: req.ip,
+        meta: { enabled },
+      });
+      res.json({ holidayDecor: enabled });
+    } catch (err) {
+      console.error("Holiday decoration update failed:", err);
+      res.status(500).json({ message: "Could not save the setting. Check the database connection." });
+    }
   });
 
   router.get("/maintenance", authMiddleware, requireDeveloper, async (_req, res) => {

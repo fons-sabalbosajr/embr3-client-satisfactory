@@ -8,6 +8,8 @@ import { BulbOutlined, BulbFilled, ArrowLeftOutlined } from "@ant-design/icons";
 import AgencyHeader from "../AgencyHeader/AgencyHeader";
 import { appUrl } from "../../utils/basePath";
 import "./authlayout.css";
+import { AuthHolidayDecor, HolidayCardGarland, HolidayLogo } from "../holiday/HolidayDecor";
+import { useHolidayOn } from "../holiday/useHolidayOn";
 
 export default function AuthLayout({
   icon,
@@ -21,6 +23,8 @@ export default function AuthLayout({
   width = 460,
 }) {
   const dark = colorScheme === "dark";
+  // Christmas decorations, Dec 1 – Jan 6, unless a developer turned them off.
+  const holidayOn = useHolidayOn();
   // antd needs its dark algorithm too: with only a primary colour set, alerts,
   // the password eye, validation text and the theme button stayed light-mode
   // on the dark card. The tokens match the card surface (authlayout.css).
@@ -36,13 +40,19 @@ export default function AuthLayout({
 
   return (
     <ConfigProvider theme={themeConfig}>
-      <div className="auth-page">
+      <div className={`auth-page${holidayOn ? " holiday-on" : ""}`}>
+        {holidayOn && <AuthHolidayDecor snowColor={dark ? undefined : "rgba(64, 104, 186, 0.45)"} />}
         <AgencyHeader />
 
         <main className="auth-main">
-          <section className="auth-card" style={{ maxWidth: width }} aria-labelledby="auth-title">
+          <section className={`auth-card${holidayOn ? " holiday-card" : ""}`} style={{ maxWidth: width }} aria-labelledby="auth-title">
+            {holidayOn && <HolidayCardGarland />}
             <div className="auth-card-head">
-              {icon && <span className="auth-card-icon" aria-hidden="true">{icon}</span>}
+              {icon && (
+                <HolidayLogo on={holidayOn}>
+                  <span className="auth-card-icon" aria-hidden="true">{icon}</span>
+                </HolidayLogo>
+              )}
               <div className="auth-card-heading">
                 <span className="auth-eyebrow">{eyebrow}</span>
                 <h1 id="auth-title" className="auth-title">{title}</h1>
