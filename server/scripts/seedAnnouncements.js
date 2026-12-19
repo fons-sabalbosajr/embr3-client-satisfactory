@@ -7,7 +7,7 @@ dotenv.config();
 const MONGO = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/clientsat';
 
 async function seed() {
-  await mongoose.connect(MONGO, { useNewUrlParser: true, useUnifiedTopology: true });
+  await mongoose.connect(MONGO);
   console.log('Connected to MongoDB');
 
   const samples = [

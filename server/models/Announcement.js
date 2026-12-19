@@ -16,7 +16,7 @@ const announcementSchema = new mongoose.Schema({
 });
 
 // Extra safety: sanitize message before save
-announcementSchema.pre('save', function (next) {
+announcementSchema.pre('save', function () {
   if (this.isModified('message') && typeof this.message === 'string') {
     this.message = sanitizeHtml(this.message, {
       allowedTags: [ 'b','i','em','strong','u','p','br','ul','ol','li','a','img','h1','h2','h3','h4','h5','h6' ],
@@ -33,7 +33,6 @@ announcementSchema.pre('save', function (next) {
       }
     });
   }
-  next();
 });
 
 export default mongoose.model('Announcement', announcementSchema);
