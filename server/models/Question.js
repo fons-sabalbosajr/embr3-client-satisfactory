@@ -48,9 +48,8 @@ const questionSchema = new mongoose.Schema({
   }
 }, { collection: 'questions-data' });
 
-questionSchema.pre('save', function (next) {
+questionSchema.pre('save', function () {
   this.updatedAt = Date.now();
-  next();
 });
 
 const Question = mongoose.model('Question', questionSchema);

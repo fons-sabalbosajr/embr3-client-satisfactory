@@ -40,7 +40,7 @@ async function run() {
     process.exit(1);
   }
 
-  await mongoose.connect(uri, { useNewUrlParser: true, useUnifiedTopology: true });
+  await mongoose.connect(uri);
   console.log("Connected to MongoDB");
 
   const query = argv.email ? { email: argv.email } : { username: argv.username };

@@ -10,9 +10,8 @@ const serviceCategorySchema = new mongoose.Schema(
   { collection: 'service-categories' }
 );
 
-serviceCategorySchema.pre('save', function (next) {
+serviceCategorySchema.pre('save', function () {
   this.updatedAt = Date.now();
-  next();
 });
 
 const ServiceCategory = mongoose.model('ServiceCategory', serviceCategorySchema);

@@ -12,6 +12,9 @@ it together with `server/package.json`.
 - Developer Settings → Maintenance → **Christmas decorations** switch (`AppSettings.system.holidayDecorEnabled`, default on; `PUT /api/system/holiday-decor`, developers only, written to the audit log). `GET /api/system/status` now also returns `holidayDecor`.
 - Dependency `react-snowfall` pinned at exactly `2.4.0`, lazy-loaded so it is only downloaded in season.
 
+### Security
+- Server moves from Mongoose 8.24 to 9.13.6, which brings MongoDB driver 7.9.1. Driver 6.20.0, which Mongoose 8 pins, can follow `mongodb+srv://` SRV records outside the expected domain (GHSA-qmhq-mh7j-xr7c, critical) and is also hit by GHSA-77w5-j825-v4qm and GHSA-c5cf-gf4q-92vj. Mongoose 9 no longer passes `next` to pre hooks, so the Announcement, Question and ServiceCategory save hooks return instead of calling it, and `scripts/seedAnnouncements.js` and `scripts/elevateUser.js` stop passing `useNewUrlParser`/`useUnifiedTopology`, which the new driver rejects. Needs Node 20.19 or later.
+
 ## v1.0.0 — 2026-11-17
 
 First versioned release.
